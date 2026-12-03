@@ -40,8 +40,8 @@ public class Arm implements Mechanism {
         }).named("Increment Arm");
     }
 
-    public int getArmTargetAngle() {
-        return (int) armTargetAngle;
+    public double getArmTargetAngle() {
+        return armTargetAngle;
     }
 
     public void setArmTargetAngle(double angle) {
