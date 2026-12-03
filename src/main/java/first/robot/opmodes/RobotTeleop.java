@@ -16,11 +16,11 @@ public class RobotTeleop extends PeriodicOpMode {
     public RobotTeleop () {
         drivetrain.setDefaultCommand(
             drivetrain.arcadeDriveCmd(() -> -controller.getLeftY(),
-                () -> controller.getRightX()
+                () -> -controller.getRightX()
             )
         );
         arm.setDefaultCommand(
-            arm.incrementDegreesRepeat(controller.getRightTrigger(), controller.getLeftTrigger())
+            arm.incrementDegreesRepeat(() -> controller.getRightTrigger()*5.0, () -> controller.getLeftTrigger()*5.0)
         );
     }
 }

@@ -4,14 +4,18 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.xrp.XRPServo;
 
+import java.util.function.DoubleSupplier;
+
 public class Arm implements Mechanism {
     private final XRPServo armServo = new XRPServo(4);
+    private double armTargetAngle = 90;
     public Arm() {
     }
 
     public Command setArmAngle(double angle) {
         return run(coroutine -> {
-            armServo.setAngle(angle);
+            armTargetAngle = angle;
+            armServo.setAngle(armTargetAngle);
         }).named("Set Arm Angle");
     }
 
@@ -27,10 +31,20 @@ public class Arm implements Mechanism {
         }).named("Arm Down");
     }
 
-    public Command incrementDegreesRepeat(double degreesUp, double degreesDown) {
+    public Command incrementDegreesRepeat(DoubleSupplier degreesUp, DoubleSupplier degreesDown) {
         return runRepeatedly(() -> {
-            if (armServo.getAngle() <= 135 && armServo.getAngle() >= 0 )
-            armServo.setAngle(armServo.getAngle() + degreesUp - degreesDown);
+            if (armTargetAngle <= 135 && armTargetAngle >= 0 ) {
+                armTargetAngle += degreesUp.getAsDouble() - degreesDown.getAsDouble();
+                armServo.setAngle(armTargetAngle);
+            }
         }).named("Increment Arm");
+    }
+
+    public int getArmTargetAngle() {
+        return (int) armTargetAngle;
+    }
+
+    public void setArmTargetAngle(double angle) {
+        armTargetAngle = angle;
     }
 }
