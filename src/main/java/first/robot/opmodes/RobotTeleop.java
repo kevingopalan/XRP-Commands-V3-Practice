@@ -13,6 +13,7 @@ public class RobotTeleop extends PeriodicOpMode {
     private final Drivetrain drivetrain = new Drivetrain();
     private final Arm arm = new Arm();
     private final Gamepad controller = new Gamepad(0);
+    private final double armIncrement = 5.0;
     public RobotTeleop () {
         drivetrain.setDefaultCommand(
             drivetrain.arcadeDriveCmd(() -> -controller.getLeftY(),
@@ -20,7 +21,7 @@ public class RobotTeleop extends PeriodicOpMode {
             )
         );
         arm.setDefaultCommand(
-            arm.incrementDegreesRepeat(() -> controller.getRightTrigger()*5.0, () -> controller.getLeftTrigger()*5.0)
+            arm.incrementDegreesRepeat(() -> controller.getRightTrigger()*armIncrement, () -> controller.getLeftTrigger()*armIncrement)
         );
     }
 }
