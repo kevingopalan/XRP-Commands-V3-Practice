@@ -33,10 +33,13 @@ public class Arm implements Mechanism {
 
     public Command incrementDegreesRepeat(DoubleSupplier degreesUp, DoubleSupplier degreesDown) {
         return runRepeatedly(() -> {
-            if (armTargetAngle <= 135 && armTargetAngle >= 0 ) {
                 armTargetAngle += degreesUp.getAsDouble() - degreesDown.getAsDouble();
+                if (armTargetAngle > 135) {
+                    armTargetAngle = 135;
+                } else if (armTargetAngle < 0) {
+                    armTargetAngle = 0;
+                }
                 armServo.setAngle(armTargetAngle);
-            }
         }).named("Increment Arm");
     }
 
