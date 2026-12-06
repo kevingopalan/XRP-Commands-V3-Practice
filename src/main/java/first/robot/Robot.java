@@ -10,8 +10,13 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.system.Timer;
 
+import first.robot.subsystems.Arm;
+import first.robot.subsystems.Drivetrain;
+
 @Logged
 public class Robot extends OpModeRobot {
+  public final Drivetrain drivetrain = new Drivetrain();
+  public final Arm arm = new Arm();
   private final Timer timer = new Timer();
   public Robot() {
   }

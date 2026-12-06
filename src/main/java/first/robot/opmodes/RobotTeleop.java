@@ -5,23 +5,20 @@ import org.wpilib.opmode.Teleop;
 
 import org.wpilib.driverstation.Gamepad;
 
-import first.robot.subsystems.Arm;
-import first.robot.subsystems.Drivetrain;
+import first.robot.Robot;
 
 @Teleop(name = "Robot teleop")
 public class RobotTeleop extends PeriodicOpMode {
-    private final Drivetrain drivetrain = new Drivetrain();
-    private final Arm arm = new Arm();
     private final Gamepad controller = new Gamepad(0);
     private final double armIncrement = 5.0;
-    public RobotTeleop () {
-        drivetrain.setDefaultCommand(
-            drivetrain.arcadeDriveCmd(() -> -controller.getLeftY(),
+    public RobotTeleop (Robot robot) {
+        robot.drivetrain.setDefaultCommand(
+            robot.drivetrain.arcadeDriveCmd(() -> -controller.getLeftY(),
                 () -> -controller.getRightX()
             )
         );
-        arm.setDefaultCommand(
-            arm.incrementDegreesRepeat(() -> controller.getRightTrigger()*armIncrement, () -> controller.getLeftTrigger()*armIncrement)
+        robot.arm.setDefaultCommand(
+            robot.arm.incrementDegreesRepeat(() -> controller.getRightTrigger()*armIncrement, () -> controller.getLeftTrigger()*armIncrement)
         );
     }
 }
