@@ -9,22 +9,25 @@ import org.wpilib.command3.Mechanism;
 import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.hardware.rotation.QuadratureEncoder;
 import org.wpilib.system.Timer;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Distance;
 import org.wpilib.xrp.XRPGyro;
 import org.wpilib.xrp.XRPMotor;
-import org.wpilib.units.measure.*;
 
 public class Drivetrain implements Mechanism {
-    public final XRPMotor motorLeft = new XRPMotor(0);
-    public final XRPMotor motorRight = new XRPMotor(1);
-    public final QuadratureEncoder leftEncoder = new QuadratureEncoder(4, 5);
-    public final QuadratureEncoder rightEncoder = new QuadratureEncoder(6, 7);
-    public final XRPGyro gyro = new XRPGyro();
+    private final XRPMotor motorLeft = new XRPMotor(0);
+    private final XRPMotor motorRight = new XRPMotor(1);
+    private final QuadratureEncoder leftEncoder = new QuadratureEncoder(4, 5);
+    private final QuadratureEncoder rightEncoder = new QuadratureEncoder(6, 7);
+    private final XRPGyro gyro = new XRPGyro();
     private final DifferentialDrive xrpDrive = new DifferentialDrive(motorLeft::setThrottle, motorRight::setThrottle);
     private final Distance wheelDiameter = Millimeters.of(60);
     private final Distance wheelCircumference = wheelDiameter.times(Math.PI);
     private final double encCountsPerRotation = 585.0;
     private final Timer timer = new Timer();
-    double kP = 1;
+    private final double kP = 0.02;
+    private double heading = 0.0;
+    private double headingErrorAllowance = 0.5;
 
     public Drivetrain() {
         motorRight.setInverted(true);
@@ -47,6 +50,33 @@ public class Drivetrain implements Mechanism {
             xrpDrive.arcadeDrive(xPower.getAsDouble(), rotPower.getAsDouble());
         }).named("Arcade Drive");
     }
+
+    public Command resetAllHeading() {
+        return run(coroutine -> {
+            heading = 0.0;
+            gyro.reset();
+        }).named("Reset Heading");
+    }
+
+    private double normalizeAngle(double angle) {
+        // per suggestion of copilot
+        while (angle > 180.0) angle -= 360.0;
+        while (angle < -180.0) angle += 360.0;
+        return angle;
+    }
+    private double headingError() {
+        return normalizeAngle(heading - gyro.getAngle());
+    }
+
+    private double headingAdjustment() {
+        double error = headingError();
+
+        if (Math.abs(error) <= headingErrorAllowance) {
+            return 0.0;
+        }
+
+        return kP * error;
+    }
     
     public Command driveDistance(Distance distance, double power) {
         return run(coroutine -> {
@@ -55,16 +85,18 @@ public class Drivetrain implements Mechanism {
             Distance avgDist = Millimeters.of((Math.abs(leftEncoder.getDistance()) + Math.abs(rightEncoder.getDistance())) / 2);
             while (avgDist.lt(distance)) {
                 avgDist = Millimeters.of((Math.abs(leftEncoder.getDistance()) + Math.abs(rightEncoder.getDistance())) / 2);
-                double error = -gyro.getRate();
-                xrpDrive.tankDrive(power + kP * error, power - kP * error);
+                double correction = headingAdjustment();
+                xrpDrive.tankDrive(power - correction, power + correction);
                 coroutine.yield();
             }
         }).whenExited(() -> xrpDrive.tankDrive(0.0, 0.0))
         .named("Drive (Distance)");
     }
+
     public Command driveTime(double time, double power) {
         return run(coroutine -> {
             timer.reset();
+            timer.restart();
             while (timer.get() < time) {
                 double error = -gyro.getRate();
                 xrpDrive.tankDrive(power + kP * error, power - kP * error);
@@ -73,12 +105,16 @@ public class Drivetrain implements Mechanism {
         }).whenExited(() -> xrpDrive.tankDrive(0.0, 0.0))
         .named("Drive (Time)");
     }
-    public Command turnDegrees(double angle, double power) {
+
+    public Command turnDegrees(Angle angle, double power) {
+        double angleConverted = angle.in(org.wpilib.units.Units.Degrees);
         return run(coroutine -> {
-            gyro.reset();
-            while (Math.abs(gyro.getAngle()) < Math.abs(angle)) {
-                xrpDrive.arcadeDrive(0.0, Math.signum(angle) * power);
+            heading = normalizeAngle(heading + angleConverted);
+            double error = headingError();
+            while (Math.abs(error) > headingErrorAllowance) {
+                xrpDrive.arcadeDrive(0.0, Math.signum(error) * power);
                 coroutine.yield();
+                error = headingError();
             }
         }).whenExited(() -> xrpDrive.arcadeDrive(0.0, 0.0))
         .named("Turn (Degrees)");
