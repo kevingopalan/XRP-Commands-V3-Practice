@@ -6,8 +6,10 @@ import org.wpilib.xrp.XRPServo;
 
 import java.util.function.DoubleSupplier;
 
+import first.robot.Constants;
+
 public class Arm implements Mechanism {
-    private final XRPServo armServo = new XRPServo(4);
+    private final XRPServo armServo = new XRPServo(Constants.Arm.PORT_SERVO);
     private double armTargetAngle = 90;
     public Arm() {
     }
@@ -21,23 +23,23 @@ public class Arm implements Mechanism {
 
     public Command allUp() {
         return run(coroutine -> {
-            armServo.setAngle(135);
+            armServo.setAngle(Constants.Arm.MAX_ANGLE);
         }).named("Arm Up");
     }
     
     public Command allDown() {
         return run(coroutine -> {
-            armServo.setPosition(0);
+            armServo.setAngle(Constants.Arm.MIN_ANGLE);
         }).named("Arm Down");
     }
 
     public Command incrementDegreesRepeat(DoubleSupplier degreesUp, DoubleSupplier degreesDown) {
         return runRepeatedly(() -> {
                 armTargetAngle += degreesUp.getAsDouble() - degreesDown.getAsDouble();
-                if (armTargetAngle > 135) {
-                    armTargetAngle = 135;
-                } else if (armTargetAngle < 0) {
-                    armTargetAngle = 0;
+                if (armTargetAngle > Constants.Arm.MAX_ANGLE) {
+                    armTargetAngle = Constants.Arm.MAX_ANGLE;
+                } else if (armTargetAngle < Constants.Arm.MIN_ANGLE) {
+                    armTargetAngle = Constants.Arm.MIN_ANGLE;
                 }
                 armServo.setAngle(armTargetAngle);
         }).named("Increment Arm");

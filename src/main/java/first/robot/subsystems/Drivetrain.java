@@ -14,20 +14,23 @@ import org.wpilib.units.measure.Distance;
 import org.wpilib.xrp.XRPGyro;
 import org.wpilib.xrp.XRPMotor;
 
+import first.robot.Constants;
+
 public class Drivetrain implements Mechanism {
-    private final XRPMotor motorLeft = new XRPMotor(0);
-    private final XRPMotor motorRight = new XRPMotor(1);
-    private final QuadratureEncoder leftEncoder = new QuadratureEncoder(4, 5);
-    private final QuadratureEncoder rightEncoder = new QuadratureEncoder(6, 7);
+    private final XRPMotor motorLeft = new XRPMotor(Constants.Drivetrain.PORT_LEFTMOTOR);
+    private final XRPMotor motorRight = new XRPMotor(Constants.Drivetrain.PORT_RIGHTMOTOR);
+    private final QuadratureEncoder leftEncoder = new QuadratureEncoder(Constants.Drivetrain.LEFTENCODER_A, Constants.Drivetrain.LEFTENCODER_B);
+    private final QuadratureEncoder rightEncoder = new QuadratureEncoder(Constants.Drivetrain.RIGHTENCODER_A, Constants.Drivetrain.RIGHTENCODER_B);
     private final XRPGyro gyro = new XRPGyro();
     private final DifferentialDrive xrpDrive = new DifferentialDrive(motorLeft::setThrottle, motorRight::setThrottle);
-    private final Distance wheelDiameter = Millimeters.of(60);
+    private final Distance wheelDiameter = Millimeters.of(Constants.Drivetrain.WHEEL_DIAMETER_MM);
     private final Distance wheelCircumference = wheelDiameter.times(Math.PI);
-    private final double encCountsPerRotation = 585.0;
+    private final double encCountsPerRotation = Constants.Drivetrain.ENC_COUNTS_PER_ROTATION;
     private final Timer timer = new Timer();
-    private final double kP = 0.02;
+    private final double kP = Constants.Drivetrain.DRIVE_KP;
     private double heading = 0.0;
-    private double headingErrorAllowance = 0.5;
+    private double headingErrorAllowance = Constants.Drivetrain.HEADING_ERROR_ALLOWANCE_DRIVE;
+    private double headingErrorAllowanceTurn = Constants.Drivetrain.HEADING_ERROR_ALLOWANCE_TURN;
 
     public Drivetrain() {
         motorRight.setInverted(true);
@@ -59,11 +62,12 @@ public class Drivetrain implements Mechanism {
     }
 
     private double normalizeAngle(double angle) {
-        // per suggestion of copilot
+        // per suggestion of copilot, so that the robot doesn't spin excessively just to turn to a certain heading
         while (angle > 180.0) angle -= 360.0;
         while (angle < -180.0) angle += 360.0;
         return angle;
     }
+
     private double headingError() {
         return normalizeAngle(heading - gyro.getAngle());
     }
@@ -111,7 +115,7 @@ public class Drivetrain implements Mechanism {
         return run(coroutine -> {
             heading = normalizeAngle(heading + angleConverted);
             double error = headingError();
-            while (Math.abs(error) > headingErrorAllowance) {
+            while (Math.abs(error) > headingErrorAllowanceTurn) {
                 xrpDrive.arcadeDrive(0.0, Math.signum(error) * power);
                 coroutine.yield();
                 error = headingError();

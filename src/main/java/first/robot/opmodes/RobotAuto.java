@@ -15,7 +15,7 @@ public class RobotAuto implements OpMode {
         final Command autoRoutine = Command.noRequirements(coroutine -> {
             coroutine.await(robot.drivetrain.resetAllHeading());
             for (int i = 0; i < 4; i++) {
-                coroutine.await(robot.drivetrain.driveDistance(Inches.of(12), 0.7));
+                coroutine.await(robot.drivetrain.driveDistance(Inches.of(12), 1.0));
                 coroutine.await(robot.drivetrain.turnDegrees(Degrees.of(90), 0.7));
             }
         }).named("Auto Routine");
