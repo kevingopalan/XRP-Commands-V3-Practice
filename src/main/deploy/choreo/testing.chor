@@ -1,0 +1,84 @@
+{
+ "name":"testing",
+ "version":2,
+ "type":"Differential",
+ "variables":{
+  "expressions":{},
+  "poses":{}
+ },
+ "config":{
+  "frontLeft":{
+   "x":{
+    "exp":"11 in",
+    "val":0.2794
+   },
+   "y":{
+    "exp":"11 in",
+    "val":0.2794
+   }
+  },
+  "backLeft":{
+   "x":{
+    "exp":"-11 in",
+    "val":-0.2794
+   },
+   "y":{
+    "exp":"11 in",
+    "val":0.2794
+   }
+  },
+  "mass":{
+   "exp":"1 lbs",
+   "val":0.45359237
+  },
+  "inertia":{
+   "exp":"0.0022 kg m ^ 2",
+   "val":0.0022
+  },
+  "gearing":{
+   "exp":"48.75",
+   "val":48.75
+  },
+  "radius":{
+   "exp":"30 mm",
+   "val":0.03
+  },
+  "vmax":{
+   "exp":"3500 rpm",
+   "val":366.5191429188092
+  },
+  "tmax":{
+   "exp":"0.002 N * m",
+   "val":0.002
+  },
+  "cof":{
+   "exp":"0.8",
+   "val":0.8
+  },
+  "bumper":{
+   "front":{
+    "exp":"4.5 in",
+    "val":0.1143
+   },
+   "side":{
+    "exp":"3.5 in",
+    "val":0.08889999999999999
+   },
+   "back":{
+    "exp":"4.5 in",
+    "val":0.1143
+   }
+  },
+  "differentialTrackWidth":{
+   "exp":"15.5 cm",
+   "val":0.155
+  }
+ },
+ "generationFeatures":[],
+ "codegen":{
+  "root":"/Users/kevingopalan/wpilib-projects/XRP Commands V3 Practice (2027.1 Beta 1)/src/main/java/first/robot/choreo",
+  "genVars":true,
+  "genTrajData":true,
+  "useChoreoLib":true
+ }
+}

@@ -9,6 +9,10 @@ java {
     targetCompatibility = JavaVersion.VERSION_25
 }
 
+repositories {
+    mavenLocal()
+}
+
 def ROBOT_MAIN_CLASS = "first.Main"
 
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.

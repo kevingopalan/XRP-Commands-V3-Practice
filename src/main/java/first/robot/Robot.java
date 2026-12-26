@@ -10,6 +10,7 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.system.Timer;
 
+import choreo.commands3.AutoFactory;
 import first.robot.subsystems.Arm;
 import first.robot.subsystems.Drivetrain;
 
@@ -17,8 +18,17 @@ import first.robot.subsystems.Drivetrain;
 public class Robot extends OpModeRobot {
   public final Drivetrain drivetrain = new Drivetrain();
   public final Arm arm = new Arm();
+  // public final AutoFactory autoFactory;
   private final Timer timer = new Timer();
   public Robot() {
+    // NOT IMPLEMENTED!!!!!!!!
+    // autoFactory = new AutoFactory(
+    //     drivetrain::getPose, // A function that returns the current robot pose
+    //     drivetrain::resetOdometry, // A function that resets the current robot pose to the provided Pose2d
+    //     drivetrain::followTrajectory, // The drive trajectory follower 
+    //     true, // If alliance flipping should be enabled 
+    //     drivetrain // The drive Mechanism
+    //   );
   }
 
   @Override

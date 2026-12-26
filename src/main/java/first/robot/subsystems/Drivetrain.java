@@ -32,6 +32,8 @@ public class Drivetrain implements Mechanism {
     private double headingErrorAllowance = Constants.Drivetrain.HEADING_ERROR_ALLOWANCE_DRIVE;
     private double headingErrorAllowanceTurn = Constants.Drivetrain.HEADING_ERROR_ALLOWANCE_TURN;
 
+    // TODO: REFACTOR DRIVETRAIN WITH DIifferentialDrive AND ADD ODOMETRY/POSE
+
     public Drivetrain() {
         motorRight.setInverted(true);
         leftEncoder.reset();
