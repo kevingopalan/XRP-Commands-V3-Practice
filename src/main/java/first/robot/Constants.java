@@ -18,17 +18,18 @@ public final class Constants {
         // dimensions
         public static final double WHEEL_DIAMETER_MM = 60.0;
         public static final double ENC_COUNTS_PER_ROTATION = 585.0;
+        public static final double TRACK_WIDTH_MM = 155.0;
 
-        // drive
-        public static final double DRIVE_KP = 0.02;
-        public static final double HEADING_ERROR_ALLOWANCE_DRIVE = 0.0;
-        public static final double HEADING_ERROR_ALLOWANCE_TURN = 1.0;
+        // drive. CHOREO SHOULD TAKE CARE OF THIS, WE PROBABLY DON'T NEED THESE CONSTANTS ANYMORE
+        // public static final double DRIVE_KP = 0.02;
+        // public static final double HEADING_ERROR_ALLOWANCE_DRIVE = 0.0;
+        // public static final double HEADING_ERROR_ALLOWANCE_TURN = 1.0;
     }
 
     // ARM
     public static final class Arm {
         // servo
-        public static final int PORT_SERVO = 2;
+        public static final int PORT_SERVO = 4;
 
         // angle limits
         public static final double MIN_ANGLE = 0.0;

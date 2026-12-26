@@ -12,13 +12,14 @@ import first.robot.Robot;
 @Autonomous(name = "Robot auto")
 public class RobotAuto implements OpMode {
     public RobotAuto(Robot robot) {
-        final Command autoRoutine = Command.noRequirements(coroutine -> {
-            coroutine.await(robot.drivetrain.resetAllHeading());
-            for (int i = 0; i < 4; i++) {
-                coroutine.await(robot.drivetrain.driveDistance(Inches.of(12), 1.0));
-                coroutine.await(robot.drivetrain.turnDegrees(Degrees.of(90), 0.7));
-            }
-        }).named("Auto Routine");
-        RobotModeTriggers.autonomous().onTrue(autoRoutine);
+        // MOVING AWAY FROM PURELY COMMANDS FOR AUTO AND GOING TO PATH PLANNING. WAIT FOR REFACTOR!!!
+        // final Command autoRoutine = Command.noRequirements(coroutine -> {
+        //     coroutine.await(robot.drivetrain.resetAllHeading());
+        //     for (int i = 0; i < 4; i++) {
+        //         coroutine.await(robot.drivetrain.driveDistance(Inches.of(12), 1.0));
+        //         coroutine.await(robot.drivetrain.turnDegrees(Degrees.of(90), 0.7));
+        //     }
+        // }).named("Auto Routine");
+        // RobotModeTriggers.autonomous().onTrue(autoRoutine);
     }
 }
