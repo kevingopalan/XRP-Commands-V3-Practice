@@ -3,7 +3,6 @@ package first.robot.subsystems;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.xrp.XRPServo;
-import org.wpilib.telemetry.Telemetry;
 
 import java.util.function.DoubleSupplier;
 

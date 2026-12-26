@@ -20,10 +20,8 @@ public final class Constants {
         public static final double ENC_COUNTS_PER_ROTATION = 585.0;
         public static final double TRACK_WIDTH_MM = 155.0;
 
-        // drive. CHOREO SHOULD TAKE CARE OF THIS, WE PROBABLY DON'T NEED THESE CONSTANTS ANYMORE
-        // public static final double DRIVE_KP = 0.02;
-        // public static final double HEADING_ERROR_ALLOWANCE_DRIVE = 0.0;
-        // public static final double HEADING_ERROR_ALLOWANCE_TURN = 1.0;
+        // drive (choreo)
+        public static final double MAX_SPEED_MPS = 0.6;
     }
 
     // ARM

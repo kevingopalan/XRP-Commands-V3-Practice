@@ -9,30 +9,29 @@ import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.smartdashboard.Field2d;
-import org.wpilib.system.Timer;
 import org.wpilib.telemetry.Telemetry;
 
 import first.robot.subsystems.Arm;
 import first.robot.subsystems.Drivetrain;
+
+import choreo.commands3.AutoFactory;
 
 @Logged
 public class Robot extends OpModeRobot {
   private final Field2d field = new Field2d();
   public final Drivetrain drivetrain = new Drivetrain(field);
   public final Arm arm = new Arm();
-  // public final AutoFactory autoFactory;
-  private final Timer timer = new Timer();
+  public final AutoFactory autoFactory;
 
   public Robot() {
-    // NOT IMPLEMENTED!!!!!!!!
-    // autoFactory = new AutoFactory(
-    //     drivetrain::getPose, // A function that returns the current robot pose
-    //     drivetrain::resetOdometry, // A function that resets the current robot pose to the provided Pose2d
-    //     drivetrain::followTrajectory, // The drive trajectory follower 
-    //     true, // If alliance flipping should be enabled 
-    //     drivetrain // The drive Mechanism
-    //   );
-    
+    autoFactory = new AutoFactory(
+        drivetrain::getPose, // A function that returns the current robot pose
+        drivetrain::resetOdometry, // A function that resets the current robot pose to the provided Pose2d
+        drivetrain::followTrajectory, // The drive trajectory follower 
+        true, // If alliance flipping should be enabled 
+        drivetrain // The drive Mechanism
+      );
+
     // for debug purposes:
     Telemetry.log("Initial pose published", drivetrain.getPose());
   }

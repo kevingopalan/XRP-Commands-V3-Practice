@@ -8,8 +8,6 @@ import java.util.OptionalInt;
 
 import choreo.commands3.AutoRoutine;
 import choreo.commands3.AutoTrajectory;
-// NOTE: MODIFIED THIS FROM choreo.auto TO choreo.commands3, IF REGENERATED CHANGE THESE AGAIN
-
 // If the 2 imports above cause errors because you're not using ChoreoLib,
 // turn off "Include ChoreoLib-specific Helpers" in Choreo's codegen settings.
 
@@ -29,9 +27,9 @@ public record ChoreoTraj(
     public static final ChoreoTraj NewPath = new ChoreoTraj(
         "NewPath",
         OptionalInt.empty(),
-        3.12468,
-        new Pose2d(4.64536, 0.60436, Rotation2d.fromRadians(0)),
-        new Pose2d(5.21057, 0.56538, Rotation2d.fromRadians(1.5708))
+        8.30585,
+        new Pose2d(0, 0, Rotation2d.fromRadians(0)),
+        new Pose2d(0, 0.5, Rotation2d.fromRadians(3.14159))
     );
 
     /**
