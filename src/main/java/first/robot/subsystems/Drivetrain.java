@@ -160,7 +160,7 @@ public class Drivetrain implements Mechanism {
             pose);
     }
 
-    // FOR SYSID:
+    // BELOW THIS COMMENT INCLUDES STUFF FOR SYSID:
     private void voltageDrive(Voltage volts) {
         motorLeft.setVoltage(volts);
         motorRight.setVoltage(volts);
@@ -168,11 +168,11 @@ public class Drivetrain implements Mechanism {
 
     private void logMotors(SysIdRoutineLog log) {
         double motorLeftVoltage = batteryVoltage.in(Volts) * motorLeft.getThrottle();
-        double motorRightVoltage = batteryVoltage.in(Volts) * motorRight.getThrottle();
+        double motorRightVoltage = -batteryVoltage.in(Volts) * motorRight.getThrottle();
         log.motor("drive-left")
-        .voltage(Volts.of(motorLeftVoltage)) // or your voltage getter
-        .linearPosition(Meters.of(leftEncoder.getDistance()))
-        .linearVelocity(MetersPerSecond.of(leftEncoder.getRate()));
+            .voltage(Volts.of(motorLeftVoltage)) 
+            .linearPosition(Meters.of(leftEncoder.getDistance()))
+            .linearVelocity(MetersPerSecond.of(leftEncoder.getRate()));
 
         log.motor("drive-right")
             .voltage(Volts.of(motorRightVoltage))
@@ -180,8 +180,20 @@ public class Drivetrain implements Mechanism {
             .linearVelocity(MetersPerSecond.of(rightEncoder.getRate()));
     }
 
-    SysIdRoutine routine = new SysIdRoutine(
-        SysIdRoutine.Config.defaults(),
+    private SysIdRoutine sysIdRoutine = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            Volts.of(1).per(Second),
+            Volts.of(3.0),
+            Seconds.of(12),
+            null
+        ),
         new SysIdRoutine.SysIdMechanism(this::voltageDrive, this::logMotors, this)
     );
+
+    public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.quasistatic(direction);
+    }
+    public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+        return sysIdRoutine.dynamic(direction);
+    }
 }

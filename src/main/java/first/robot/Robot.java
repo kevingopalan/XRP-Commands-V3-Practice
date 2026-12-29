@@ -9,12 +9,12 @@ import org.wpilib.epilogue.Epilogue;
 import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.system.DataLogManager;
 import org.wpilib.telemetry.Telemetry;
 
+import choreo.commands3.AutoFactory;
 import first.robot.subsystems.Arm;
 import first.robot.subsystems.Drivetrain;
-
-import choreo.commands3.AutoFactory;
 
 @Logged
 public class Robot extends OpModeRobot {
@@ -30,8 +30,9 @@ public class Robot extends OpModeRobot {
         drivetrain::followTrajectory, // The drive trajectory follower 
         true, // If alliance flipping should be enabled 
         drivetrain // The drive Mechanism
-      );
-
+    );
+    
+    DataLogManager.start();
     // for debug purposes:
     Telemetry.log("Initial pose published", drivetrain.getPose());
   }
