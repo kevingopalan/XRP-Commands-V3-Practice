@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.*;
 
 import java.util.function.DoubleSupplier;
 
+import org.wpilib.system.Timer;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.drive.DifferentialDrive;
@@ -41,7 +42,10 @@ public class Drivetrain implements Mechanism {
 
     private final DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(trackWidth);
 
-    // TODO: FIX ROBOT POSE JUMP UPON UPDATING ODOMETRY AFTER FIRST TIME
+    private final Timer timer = new Timer();
+
+    private boolean odomReset = false;
+    
     // TODO: CLEAN UP CODE
 
     // unicycle controller for following trajectories
@@ -60,10 +64,19 @@ public class Drivetrain implements Mechanism {
             Pose2d.ZERO
         );
         field2d = field;
-        resetOdometry(Pose2d.ZERO);
+        timer.start();
     }
 
     public void periodic() {
+        // reset odometry after 2 seconds to give time for data to come in before resetting and updating pose
+        if (!odomReset) {
+            if (timer.get() < 2.0) {
+                return;
+            }
+            resetOdometry(Pose2d.ZERO);
+            odomReset = true;
+        }
+
         odometry.update(gyro.getRotation2d(), leftEncoder.getDistance(), rightEncoder.getDistance());
         field2d.setRobotPose(odometry.getPose());
     }
