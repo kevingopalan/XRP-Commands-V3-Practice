@@ -5,8 +5,6 @@ public final class Constants {
     
     // DRIVETRAIN
     public static final class Drivetrain {
-        // voltage
-        public static final double BATT_VOLTAGE = 6.0;
 
         // motor
         public static final int PORT_LEFTMOTOR = 0;

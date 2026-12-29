@@ -4,6 +4,7 @@ import static org.wpilib.units.Units.*;
 
 import java.util.function.DoubleSupplier;
 
+import org.wpilib.system.RobotController;
 import org.wpilib.system.Timer;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
@@ -53,7 +54,6 @@ public class Drivetrain implements Mechanism {
     private final double encCountsPerRotation = Constants.Drivetrain.ENC_COUNTS_PER_ROTATION;
     private final LinearVelocity maxSpeed = MetersPerSecond.of(Constants.Drivetrain.MAX_SPEED_MPS);
     private final Distance trackWidth = Millimeters.of(Constants.Drivetrain.TRACK_WIDTH_MM);
-    private final Voltage batteryVoltage = Volts.of(Constants.Drivetrain.BATT_VOLTAGE);
 
     private final DifferentialDrive xrpDrive = new DifferentialDrive(motorLeft::setThrottle, motorRight::setThrottle);
     private final DifferentialDriveOdometry odometry;
@@ -167,8 +167,8 @@ public class Drivetrain implements Mechanism {
     }
 
     private void logMotors(SysIdRoutineLog log) {
-        double motorLeftVoltage = batteryVoltage.in(Volts) * motorLeft.getThrottle();
-        double motorRightVoltage = -batteryVoltage.in(Volts) * motorRight.getThrottle();
+        double motorLeftVoltage = RobotController.getBatteryVoltage() * motorLeft.getThrottle();
+        double motorRightVoltage = -RobotController.getBatteryVoltage() * motorRight.getThrottle();
         log.motor("drive-left")
             .voltage(Volts.of(motorLeftVoltage)) 
             .linearPosition(Meters.of(leftEncoder.getDistance()))
@@ -182,9 +182,9 @@ public class Drivetrain implements Mechanism {
 
     private SysIdRoutine sysIdRoutine = new SysIdRoutine(
         new SysIdRoutine.Config(
-            Volts.of(1).per(Second),
+            Volts.of(0.5).per(Second),
             Volts.of(3.0),
-            Seconds.of(12),
+            Seconds.of(8.0),
             null
         ),
         new SysIdRoutine.SysIdMechanism(this::voltageDrive, this::logMotors, this)

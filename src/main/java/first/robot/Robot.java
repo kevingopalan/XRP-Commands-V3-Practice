@@ -10,6 +10,7 @@ import org.wpilib.epilogue.Logged;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.system.DataLogManager;
+import org.wpilib.system.RobotController;
 import org.wpilib.telemetry.Telemetry;
 
 import choreo.commands3.AutoFactory;
@@ -44,6 +45,7 @@ public class Robot extends OpModeRobot {
     Telemetry.log("Robot Pose", drivetrain.getPose());
     Telemetry.log("Arm Target Angle", arm.getArmTargetAngle());
     Telemetry.log("Arm Actual Angle", arm.getArmActualAngle());
+    Telemetry.log("Reported Voltage", RobotController.getBatteryVoltage());
     Scheduler.getDefault().run();
     Epilogue.update(this);
   }
