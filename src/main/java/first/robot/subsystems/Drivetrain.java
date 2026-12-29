@@ -7,10 +7,12 @@ import java.util.function.DoubleSupplier;
 import org.wpilib.system.Timer;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.drive.DifferentialDrive;
 import choreo.trajectory.DifferentialSample;
 import org.wpilib.hardware.rotation.QuadratureEncoder;
 import org.wpilib.math.controller.LTVUnicycleController;
+import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
@@ -18,8 +20,10 @@ import org.wpilib.math.kinematics.DifferentialDriveKinematics;
 import org.wpilib.math.kinematics.DifferentialDriveOdometry;
 import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities;
 import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.sysid.SysIdRoutineLog;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Voltage;
 import org.wpilib.xrp.XRPGyro;
 import org.wpilib.xrp.XRPMotor;
 
@@ -31,21 +35,36 @@ public class Drivetrain implements Mechanism {
     private final QuadratureEncoder leftEncoder = new QuadratureEncoder(Constants.Drivetrain.LEFTENCODER_A, Constants.Drivetrain.LEFTENCODER_B);
     private final QuadratureEncoder rightEncoder = new QuadratureEncoder(Constants.Drivetrain.RIGHTENCODER_A, Constants.Drivetrain.RIGHTENCODER_B);
     private final XRPGyro gyro = new XRPGyro();
-    private final DifferentialDrive xrpDrive = new DifferentialDrive(motorLeft::setThrottle, motorRight::setThrottle);
-    private final DifferentialDriveOdometry odometry;
+    
+    private PIDController pidLeft = new PIDController(
+        Constants.Drivetrain.DriveLeftKP,
+        Constants.Drivetrain.DriveLeftKI,
+        Constants.Drivetrain.DriveLeftKD
+    );
+    
+    private PIDController pidRight = new PIDController(
+        Constants.Drivetrain.DriveRightKP,
+        Constants.Drivetrain.DriveRightKI,
+        Constants.Drivetrain.DriveRightKD
+    );
+
     private final Distance wheelDiameter = Millimeters.of(Constants.Drivetrain.WHEEL_DIAMETER_MM);
     private final Distance wheelCircumference = wheelDiameter.times(Math.PI);
     private final double encCountsPerRotation = Constants.Drivetrain.ENC_COUNTS_PER_ROTATION;
     private final LinearVelocity maxSpeed = MetersPerSecond.of(Constants.Drivetrain.MAX_SPEED_MPS);
     private final Distance trackWidth = Millimeters.of(Constants.Drivetrain.TRACK_WIDTH_MM);
-    private final Field2d field2d;
+    private final Voltage batteryVoltage = Volts.of(Constants.Drivetrain.BATT_VOLTAGE);
 
+    private final DifferentialDrive xrpDrive = new DifferentialDrive(motorLeft::setThrottle, motorRight::setThrottle);
+    private final DifferentialDriveOdometry odometry;
     private final DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(trackWidth);
+
+    private final Field2d field2d;
 
     private final Timer timer = new Timer();
 
     private boolean odomReset = false;
-    
+
     // TODO: CLEAN UP CODE
 
     // unicycle controller for following trajectories
@@ -104,6 +123,13 @@ public class Drivetrain implements Mechanism {
         );
     }
 
+    public void driveWithWheelVelocities(DifferentialDriveWheelVelocities wheelVels) {
+        double leftTgt = wheelVels.left;
+        double rightTgt = wheelVels.right;
+
+        // unfinished
+    }
+
     public Pose2d getPose() {
         return odometry.getPose();
     }
@@ -133,4 +159,29 @@ public class Drivetrain implements Mechanism {
             rightEncoder.getDistance(),
             pose);
     }
+
+    // FOR SYSID:
+    private void voltageDrive(Voltage volts) {
+        motorLeft.setVoltage(volts);
+        motorRight.setVoltage(volts);
+    }
+
+    private void logMotors(SysIdRoutineLog log) {
+        double motorLeftVoltage = batteryVoltage.in(Volts) * motorLeft.getThrottle();
+        double motorRightVoltage = batteryVoltage.in(Volts) * motorRight.getThrottle();
+        log.motor("drive-left")
+        .voltage(Volts.of(motorLeftVoltage)) // or your voltage getter
+        .linearPosition(Meters.of(leftEncoder.getDistance()))
+        .linearVelocity(MetersPerSecond.of(leftEncoder.getRate()));
+
+        log.motor("drive-right")
+            .voltage(Volts.of(motorRightVoltage))
+            .linearPosition(Meters.of(rightEncoder.getDistance()))
+            .linearVelocity(MetersPerSecond.of(rightEncoder.getRate()));
+    }
+
+    SysIdRoutine routine = new SysIdRoutine(
+        SysIdRoutine.Config.defaults(),
+        new SysIdRoutine.SysIdMechanism(this::voltageDrive, this::logMotors, this)
+    );
 }

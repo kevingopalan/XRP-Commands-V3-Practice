@@ -5,6 +5,9 @@ public final class Constants {
     
     // DRIVETRAIN
     public static final class Drivetrain {
+        // voltage
+        public static final double BATT_VOLTAGE = 6.0;
+
         // motor
         public static final int PORT_LEFTMOTOR = 0;
         public static final int PORT_RIGHTMOTOR = 1;
@@ -22,6 +25,21 @@ public final class Constants {
 
         // drive (choreo)
         public static final double MAX_SPEED_MPS = 0.6;
+
+        // pid
+        // currently the PID needs tuning
+        public static final double DriveLeftKP = 1;
+        public static final double DriveLeftKI = 0;
+        public static final double DriveLeftKD = 0;
+
+        public static final double DriveRightKP = 1;
+        public static final double DriveRightKI = 0;
+        public static final double DriveRightKD = 0;
+
+        // feedforward, TUNE VIA SYSID
+        public static final double DriveKS = 0;
+        public static final double DriveKV = 0;
+        public static final double DriveKA = 0;
     }
 
     // ARM
