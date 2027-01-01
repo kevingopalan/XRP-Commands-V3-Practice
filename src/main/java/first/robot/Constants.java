@@ -26,17 +26,17 @@ public final class Constants {
 
         // pid
         // TODO: TUNE PID
-        public static final double DriveLeftKP = 0;
+        public static final double DriveLeftKP = 0.35;
         public static final double DriveLeftKI = 0;
         public static final double DriveLeftKD = 0;
 
-        public static final double DriveRightKP = 0;
+        public static final double DriveRightKP = 0.35;
         public static final double DriveRightKI = 0;
         public static final double DriveRightKD = 0;
 
         // feedforward, TUNE VIA SYSID
-        public static final double DriveKS = 1.9;
-        public static final double DriveKV = 3.37;
+        public static final double DriveKS = 1.06;
+        public static final double DriveKV = 5.13;
         public static final double DriveKA = 0;
     }
 

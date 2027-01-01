@@ -16,12 +16,14 @@ import org.wpilib.drive.DifferentialDrive;
 import org.wpilib.hardware.rotation.QuadratureEncoder;
 import org.wpilib.math.controller.LTVUnicycleController;
 import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.DifferentialDriveKinematics;
 import org.wpilib.math.kinematics.DifferentialDriveOdometry;
 import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.sysid.SysIdRoutineLog;
 import org.wpilib.system.RobotController;
@@ -55,6 +57,12 @@ public class Drivetrain implements Mechanism {
         Constants.Drivetrain.DriveRightKD
     );
 
+    private SimpleMotorFeedforward motorFeedforward = new SimpleMotorFeedforward(
+        Constants.Drivetrain.DriveKS,
+        Constants.Drivetrain.DriveKV,
+        Constants.Drivetrain.DriveKA
+    );
+
     private final Distance wheelDiameter = Millimeters.of(Constants.Drivetrain.WHEEL_DIAMETER_MM);
     private final Distance wheelCircumference = wheelDiameter.times(Math.PI);
     private final double encCountsPerRotation = Constants.Drivetrain.ENC_COUNTS_PER_ROTATION;
@@ -75,8 +83,16 @@ public class Drivetrain implements Mechanism {
 
     // TODO: CLEAN UP CODE
 
-    // unicycle controller for following trajectories
-    private final LTVUnicycleController controller = new LTVUnicycleController(0.02);
+    // unicycle controller for following trajectories (updated with help from Gemini).
+    // The XRP is not as precise as a normal frc bot, so this has 15cm tolerances for
+    // translation and 0.1 radian tolerances for rotation so that it won't aggressively
+    // overcorrect if it goes slightly off course. This also reduces the max correction
+    // speed so that it is less jerky and unpredictable if it does go outside of tolerances.
+    private final LTVUnicycleController controller = new LTVUnicycleController(
+        VecBuilder.fill(0.15, 0.15, 0.1), // qelems: x (m), y (m), heading (rad) tolerances
+        VecBuilder.fill(0.25, 0.5),       // relems: max linear (m/s) & angular (rad/s) correction
+        0.02
+    );
 
     public Drivetrain(Field2d field) {
         motorRight.setInverted(true);
@@ -124,18 +140,24 @@ public class Drivetrain implements Mechanism {
         );
 
         DifferentialDriveWheelVelocities wheelVelocities = kinematics.toWheelVelocities(velocities);
-        xrpDrive.tankDrive(
-            Math.clamp(wheelVelocities.left/maxSpeed.in(MetersPerSecond), -1.0, 1.0), 
-            Math.clamp(wheelVelocities.right/maxSpeed.in(MetersPerSecond), -1.0, 1.0),
-            false
-        );
+        driveWithWheelVelocities(wheelVelocities);
     }
 
-    public void driveWithWheelVelocities(DifferentialDriveWheelVelocities wheelVels) {
+    private void driveWithWheelVelocities(DifferentialDriveWheelVelocities wheelVels) {
         double leftTgt = wheelVels.left;
         double rightTgt = wheelVels.right;
 
-        // unfinished
+        double leftFeedforward = motorFeedforward.calculate(leftTgt);
+        double rightFeedforward = motorFeedforward.calculate(rightTgt);
+
+        double leftPID = pidLeft.calculate(leftEncoder.getRate(), leftTgt);
+        double rightPID = pidRight.calculate(rightEncoder.getRate(), rightTgt);
+
+        xrpDrive.tankDrive(
+            (leftFeedforward + leftPID)/RobotController.getBatteryVoltage(), 
+            (rightFeedforward + rightPID)/RobotController.getBatteryVoltage(),
+            false
+        );
     }
 
     public Pose2d getPose() {
@@ -168,6 +190,32 @@ public class Drivetrain implements Mechanism {
             pose);
     }
 
+    public Command voltDriveSecs(Voltage volts, Time duration) {
+        return run(coroutine -> {
+            Time startTime = Seconds.of(timer.get());
+            Time elapsedTime = Seconds.of(timer.get()).minus(startTime);
+            while (elapsedTime.lt(duration)) {
+                voltageDrive(volts);
+                coroutine.yield();
+            }
+            voltageDrive(Volts.of(0.0));
+        }).named("Voltage Drive (seconds)");
+    }
+
+    public Command velDriveSecs(LinearVelocity vel, Time duration) {
+        return run(coroutine -> {
+            Time startTime = Seconds.of(timer.get());
+            Time elapsedTime = Seconds.of(timer.get()).minus(startTime);
+            double mps = vel.in(MetersPerSecond);
+            DifferentialDriveWheelVelocities wheelVels = new DifferentialDriveWheelVelocities(mps, mps);
+            while (elapsedTime.lt(duration)) {
+                elapsedTime = Seconds.of(timer.get()).minus(startTime);
+                driveWithWheelVelocities(wheelVels);
+                coroutine.yield();
+            }
+            voltageDrive(Volts.of(0.0));
+        }).named("Velocity Drive (seconds)");
+    }
     // STUFF FOR MANUAL TUNING
     public Command voltageRamp(Voltage voltStepPerSecond, Time duration) {
         return run(coroutine -> {
@@ -186,18 +234,6 @@ public class Drivetrain implements Mechanism {
             currentVoltage = Volts.of(0.0);
             voltageDrive(Volts.of(0.0));
         }).named("Voltage Ramp");
-    }
-
-    public Command voltDriveSecs(Voltage volts, Time duration) {
-        return run(coroutine -> {
-            Time startTime = Seconds.of(timer.get());
-            Time elapsedTime = Seconds.of(timer.get()).minus(startTime);
-            while (elapsedTime.lt(duration)) {
-                voltageDrive(volts);
-                coroutine.yield();
-            }
-            voltageDrive(Volts.of(0.0));
-        }).named("Voltage Drive (seconds)");
     }
 
     private void voltageDrive(Voltage volts) {

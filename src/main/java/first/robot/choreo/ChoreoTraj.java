@@ -27,9 +27,9 @@ public record ChoreoTraj(
     public static final ChoreoTraj NewPath = new ChoreoTraj(
         "NewPath",
         OptionalInt.empty(),
-        8.30585,
+        15.18423,
         new Pose2d(0, 0, Rotation2d.fromRadians(0)),
-        new Pose2d(0, 0.5, Rotation2d.fromRadians(3.14159))
+        new Pose2d(0, 0.5, Rotation2d.fromRadians(0))
     );
 
     /**
