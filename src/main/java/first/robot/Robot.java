@@ -46,6 +46,8 @@ public class Robot extends OpModeRobot {
     Telemetry.log("Arm Target Angle", arm.getArmTargetAngle());
     Telemetry.log("Arm Actual Angle", arm.getArmActualAngle());
     Telemetry.log("Reported Voltage", RobotController.getBatteryVoltage());
+    Telemetry.log("Motor Voltage Target RAMP ONLY", drivetrain.getMotorTargetVoltageDouble());
+    Telemetry.log("Velocity (encoder) (mps)", drivetrain.getVelocityMps());
     Scheduler.getDefault().run();
     Epilogue.update(this);
   }

@@ -1,4 +1,4 @@
-package first.robot.opmodes;
+package first.robot.opmodes.auto;
 
 // import static org.wpilib.units.Units.*;
 

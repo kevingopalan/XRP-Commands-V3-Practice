@@ -1,4 +1,4 @@
-package first.robot.opmodes;
+package first.robot.opmodes.util;
 
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.command3.sysid.SysIdRoutine;

@@ -1,16 +1,18 @@
 package first.robot.subsystems;
 
-import static org.wpilib.units.Units.*;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Millimeters;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
 
 import java.util.function.DoubleSupplier;
 
-import org.wpilib.system.RobotController;
-import org.wpilib.system.Timer;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.drive.DifferentialDrive;
-import choreo.trajectory.DifferentialSample;
 import org.wpilib.hardware.rotation.QuadratureEncoder;
 import org.wpilib.math.controller.LTVUnicycleController;
 import org.wpilib.math.controller.PIDController;
@@ -22,12 +24,16 @@ import org.wpilib.math.kinematics.DifferentialDriveOdometry;
 import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities;
 import org.wpilib.smartdashboard.Field2d;
 import org.wpilib.sysid.SysIdRoutineLog;
+import org.wpilib.system.RobotController;
+import org.wpilib.system.Timer;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Time;
 import org.wpilib.units.measure.Voltage;
 import org.wpilib.xrp.XRPGyro;
 import org.wpilib.xrp.XRPMotor;
 
+import choreo.trajectory.DifferentialSample;
 import first.robot.Constants;
 
 public class Drivetrain implements Mechanism {
@@ -64,6 +70,8 @@ public class Drivetrain implements Mechanism {
     private final Timer timer = new Timer();
 
     private boolean odomReset = false;
+
+    private Voltage currentVoltage = Volts.of(0.0);
 
     // TODO: CLEAN UP CODE
 
@@ -160,12 +168,53 @@ public class Drivetrain implements Mechanism {
             pose);
     }
 
-    // BELOW THIS COMMENT INCLUDES STUFF FOR SYSID:
+    // STUFF FOR MANUAL TUNING
+    public Command voltageRamp(Voltage voltStepPerSecond, Time duration) {
+        return run(coroutine -> {
+            Time startTime = Seconds.of(timer.get());
+            Time elapsedTime = Seconds.of(timer.get()).minus(startTime);
+            
+            while (elapsedTime.lt(duration)) {
+                elapsedTime = Seconds.of(timer.get()).minus(startTime);
+                currentVoltage = Volts.of(
+                    voltStepPerSecond.in(Volts) * elapsedTime.in(Seconds)
+                );
+                voltageDrive(currentVoltage);
+                coroutine.yield();
+            }
+
+            currentVoltage = Volts.of(0.0);
+            voltageDrive(Volts.of(0.0));
+        }).named("Voltage Ramp");
+    }
+
+    public Command voltDriveSecs(Voltage volts, Time duration) {
+        return run(coroutine -> {
+            Time startTime = Seconds.of(timer.get());
+            Time elapsedTime = Seconds.of(timer.get()).minus(startTime);
+            while (elapsedTime.lt(duration)) {
+                voltageDrive(volts);
+                coroutine.yield();
+            }
+            voltageDrive(Volts.of(0.0));
+        }).named("Voltage Drive (seconds)");
+    }
+
     private void voltageDrive(Voltage volts) {
         motorLeft.setVoltage(volts);
         motorRight.setVoltage(volts);
     }
 
+    public double getMotorTargetVoltageDouble() {
+        return currentVoltage.in(Volts);
+    }
+
+    public double getVelocityMps() {
+        // average
+        return (leftEncoder.getRate() + rightEncoder.getRate())/2;
+    }
+
+    // BELOW THIS COMMENT INCLUDES STUFF FOR SYSID:
     private void logMotors(SysIdRoutineLog log) {
         double motorLeftVoltage = RobotController.getBatteryVoltage() * motorLeft.getThrottle();
         double motorRightVoltage = -RobotController.getBatteryVoltage() * motorRight.getThrottle();

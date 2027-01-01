@@ -1,4 +1,4 @@
-package first.robot.opmodes;
+package first.robot.opmodes.auto;
 
 import org.wpilib.command3.Command;
 import org.wpilib.opmode.Autonomous;

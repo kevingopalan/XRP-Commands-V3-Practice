@@ -25,18 +25,18 @@ public final class Constants {
         public static final double MAX_SPEED_MPS = 0.6;
 
         // pid
-        // currently the PID needs tuning
-        public static final double DriveLeftKP = 1;
+        // TODO: TUNE PID
+        public static final double DriveLeftKP = 0;
         public static final double DriveLeftKI = 0;
         public static final double DriveLeftKD = 0;
 
-        public static final double DriveRightKP = 1;
+        public static final double DriveRightKP = 0;
         public static final double DriveRightKI = 0;
         public static final double DriveRightKD = 0;
 
         // feedforward, TUNE VIA SYSID
-        public static final double DriveKS = 0;
-        public static final double DriveKV = 0;
+        public static final double DriveKS = 1.9;
+        public static final double DriveKV = 3.37;
         public static final double DriveKA = 0;
     }
 

@@ -1,4 +1,4 @@
-package first.robot.opmodes;
+package first.robot.opmodes.teleop;
 
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Teleop;
